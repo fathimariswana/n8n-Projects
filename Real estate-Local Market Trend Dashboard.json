@@ -1,0 +1,838 @@
+{
+  "name": "Real estate-Local Market Trend Dashboard",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://bayut-api1.p.rapidapi.com/properties_search?page=0&langs=en",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "id": "1c9a1546-a9af-4465-a3e4-a6b400232ab8",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -960,
+        290
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "4B0WQ5BUEXzfNBGD",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "binaryPropertyName": "=data",
+        "options": {
+          "fileName": "listings.json"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        -300,
+        215
+      ],
+      "id": "2475d46a-8fa9-4ffc-8cd0-5e8b117883c1",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "url": "https://newsapi.org/v2/everything",
+        "options": {},
+        "queryParametersUi": {
+          "parameter": [
+            {
+              "name": "q",
+              "value": "real estate Dubai"
+            },
+            {
+              "name": "sortBy",
+              "value": "publishedAt"
+            },
+            {
+              "name": "apiKey",
+              "value": "8cbab86fbdea4e6b89476d9f1b041f3e"
+            }
+          ]
+        }
+      },
+      "name": "NewsAPI Real Estate News",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        1240,
+        140
+      ],
+      "id": "58863051-9fdc-4410-8e0d-4b96bccd4b2a"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/media/listings.json",
+        "dataPropertyName": "=data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        215
+      ],
+      "id": "17f70ab9-d2fb-4d6c-aea4-6e1dcc24cf61",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "binaryPropertyName": "=data",
+        "options": {
+          "fileName": "news.json"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1680,
+        15
+      ],
+      "id": "0aba27bc-c5dd-4907-9531-7967dff4be5b",
+      "name": "Convert to File1"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/media/news.json",
+        "dataPropertyName": "=data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1900,
+        15
+      ],
+      "id": "28edf66b-1a94-460a-98be-b34cd67fd853",
+      "name": "Read/Write Files from Disk1"
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "binaryPropertyName": "=data",
+        "options": {
+          "fileName": "market.json"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        800,
+        140
+      ],
+      "id": "823ebe8b-f059-4aca-9bd7-979f32aee6f2",
+      "name": "Convert to File2"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/media/market.json",
+        "dataPropertyName": "=data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1020,
+        140
+      ],
+      "id": "50cb6106-335a-4430-8e54-13ebca6f1be2",
+      "name": "Read/Write Files from Disk2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Take the entire JSON array from the previous node\nconst jsonData = items.map(item => item.json);\n\n// Convert to a pretty JSON string\nconst jsonString = JSON.stringify(jsonData, null, 2);\n\n// Return as \"fileContent\" so Convert to File can use it\n\nreturn [\n  {\n    json: {\n      fileContent: JSON.stringify($json, null, 2) // pretty-print JSON\n    }\n  }\n];\n\n// return [\n//   {\n//     json: {\n//       fileContent: jsonString\n//     }\n//   }\n// ];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -520,
+        215
+      ],
+      "id": "137c26fc-d8a9-4ead-85e9-a0405b4ea00d",
+      "name": "Function node to stringify"
+    },
+    {
+      "parameters": {
+        "content": "1. HTTP Request → Fetch data from Bayut API.\n2. Function node to stringify\n3. Convert to File node\n4. Write Binary File node and saved to media inside docker\n5. execute aggregate.py",
+        "height": 760,
+        "width": 1280
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1000,
+        -200
+      ],
+      "id": "003fa02e-a402-4068-bbc8-3e5353de9004",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "The recieved stdout from execute command is write Binary File to media inside docker as market.json",
+        "height": 740,
+        "width": 420,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        540,
+        -280
+      ],
+      "id": "c8cc6573-2883-4867-ba4b-1a1f1b7c381f",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "1. Fetch from newsapi the related articles and save to docker media folder as news.json\n2. execute the article.py to get the dashboard content ",
+        "height": 740,
+        "width": 1060,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        980,
+        -280
+      ],
+      "id": "7cbb3ca1-f445-41c4-bf25-43a2526c1cbb",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "Local Market Trends Dashboard\n\nProvide real-time local property trends & news.",
+        "height": 120,
+        "width": 440,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        520,
+        -600
+      ],
+      "id": "c6836368-9a4f-4aee-9659-e799ff533307",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "command": "python3 /data/realestate_automation/dashboard_web.py\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2560,
+        40
+      ],
+      "id": "610a710d-f64c-451e-af33-9f8f9b9a6e30",
+      "name": "Dashboard Creation"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1180,
+        290
+      ],
+      "id": "5f277851-2de4-454d-af10-01f7043a8f06",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "command": "python3 /data/realestate_automation/aggregate_prices.py\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        140,
+        215
+      ],
+      "id": "668b2b42-a026-46b9-a5f4-9735d9269314",
+      "name": "Aggregate Market Insights"
+    },
+    {
+      "parameters": {
+        "command": "=python3 /data/realestate_automation/article.py"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2120,
+        15
+      ],
+      "id": "a466a34e-d870-4f50-bb9b-6270a2cfd45c",
+      "name": "Generate Dashboard Content"
+    },
+    {
+      "parameters": {
+        "content": "1. Send the Info as whatsapp alert\n2. Dashboard Setup",
+        "height": 520,
+        "width": 540
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2460,
+        -240
+      ],
+      "id": "7e94f5f5-4da1-413d-bb6c-e4e14a24bcab",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"node\": { \"name\": \"{{ $prevNode.name }}\" },\n  \"error\": { \"message\": \"{{ $json.message || 'Unknown error' }}\" },\n  \"timestamp\": \"{{ $now }}\"\n}\n\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2460,
+        680
+      ],
+      "id": "25fcc4f6-ff67-4790-ad98-3c90d17a11b0",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "46cc899b-d2cc-44f8-9ca8-62e8a845ce96",
+              "leftValue": "={{ $json.exitCode.toString()}}",
+              "rightValue": "0",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "0aa3ed85-3949-42c0-a5d9-cb6ee6f83c3e",
+              "leftValue": "={{ $json.stderr }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2340,
+        15
+      ],
+      "id": "a2f14eca-2379-4457-896d-4feda899ae0f",
+      "name": "If3"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2880,
+        680
+      ],
+      "id": "a08ee7d2-29a9-4ff9-ba56-14a5f91e1590",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "command": "=python3 /data/realestate_automation/log_to_csv.py"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        320,
+        220
+      ],
+      "id": "ce95f533-6d3b-418f-8177-615b864708d3",
+      "name": "Logged to CSV"
+    },
+    {
+      "parameters": {
+        "from": "+14155238886",
+        "to": "=+971547064423",
+        "toWhatsapp": true,
+        "message": "=🚨 Error in Workflow 🚨\nNode: {{ $json.node.name }}\nMessage: {{ $json.error.message }}\nTime: {{ $json.timestamp }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        2680,
+        680
+      ],
+      "id": "a757d111-a856-4abc-b140-5ffb82d0ec78",
+      "name": "error Whatsapp Message",
+      "credentials": {
+        "twilioApi": {
+          "id": "tAd1lH6dlxVfyRp2",
+          "name": "Twilio account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "from": "=+14155238886",
+        "to": "=+971547064423",
+        "toWhatsapp": true,
+        "message": "={{ $json.body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        2780,
+        -160
+      ],
+      "id": "1219a103-379d-439b-82d1-d16b7c01032e",
+      "name": "Send an SMS/MMS/WhatsApp message- dashboard",
+      "credentials": {
+        "twilioApi": {
+          "id": "tAd1lH6dlxVfyRp2",
+          "name": "Twilio account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "46cc899b-d2cc-44f8-9ca8-62e8a845ce96",
+              "leftValue": "={{ $json.exitCode.toString()}}",
+              "rightValue": "0",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "0aa3ed85-3949-42c0-a5d9-cb6ee6f83c3e",
+              "leftValue": "={{ $json.stderr }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        220
+      ],
+      "id": "41367abc-ad58-43a3-a627-74f35e3470d8",
+      "name": "Aggregate node check"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "21495672-5c46-4094-acb8-a7c46dcfd10a",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "=ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1460,
+        140
+      ],
+      "id": "9414b250-b77a-4a6b-82b1-176fa5893a6d",
+      "name": "News API Check"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "eea29c96-7bfd-4055-b78f-4fe93d4ab666",
+              "leftValue": "={{ $json.results.toString() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -740,
+        290
+      ],
+      "id": "65144c19-2338-47b1-9b8c-53e0b80569e3",
+      "name": "Bayut API check"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get stdout string from Execute Command\nconst rawOutput =$('Generate Dashboard Content').first().json.stdout;\n\n// Look for the start of the valid JSON block (starts with { newline space space quote)\nconst jsonStartIndex = rawOutput.indexOf('{\\n  \"');\nif (jsonStartIndex === -1) {\n  throw new Error(\"Valid JSON block not found in stdout\");\n}\n\n// Extract and trim JSON string\nconst jsonString = rawOutput.slice(jsonStartIndex).trim();\n\n// Parse JSON safely\nlet data;\ntry {\n  data = JSON.parse(jsonString);\n} catch (e) {\n  throw new Error(\"Failed to parse JSON: \" + e.message);\n}\n\n// Format WhatsApp-friendly message\nlet message = `📊 *Daily Market Dashboard* (${data.date.split(\"T\")[0]})\\n\\n`;\nmessage += `🏠 *Average Price:* AED${data.market_summary.average_price.toLocaleString()}\\n`;\nmessage += `📏 *Price per sqft:* AED${data.market_summary.average_price_per_sqft}\\n`;\nmessage += `📦 *Listings:* ${data.market_summary.listing_count}\\n\\n`;\n\nmessage += `📰 *Top News:*\\n`;\ndata.top_news.forEach((news, i) => {\n  message += `${i + 1}. ${news.title}\\n${news.url}\\n\\n`;\n});\n\n// Return to next node\nreturn [{ json: { body: message } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2560,
+        -160
+      ],
+      "id": "6161b7f7-1151-4c27-989b-7ca7e7e6555c",
+      "name": "Whatsap message create"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Bayut API check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NewsAPI Real Estate News": {
+      "main": [
+        [
+          {
+            "node": "News API Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Market Insights",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File1": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk1": {
+      "main": [
+        [
+          {
+            "node": "Generate Dashboard Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File2": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk2": {
+      "main": [
+        [
+          {
+            "node": "NewsAPI Real Estate News",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Function node to stringify": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Market Insights": {
+      "main": [
+        [
+          {
+            "node": "Logged to CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Dashboard Content": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dashboard Creation": {
+      "main": [
+        []
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "error Whatsapp Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Whatsap message create",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Dashboard Creation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Logged to CSV": {
+      "main": [
+        [
+          {
+            "node": "Aggregate node check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "error Whatsapp Message": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate node check": {
+      "main": [
+        [
+          {
+            "node": "Convert to File2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "News API Check": {
+      "main": [
+        [
+          {
+            "node": "Convert to File1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bayut API check": {
+      "main": [
+        [
+          {
+            "node": "Function node to stringify",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Whatsap message create": {
+      "main": [
+        [
+          {
+            "node": "Send an SMS/MMS/WhatsApp message- dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3f953f17-86ec-4b7c-be12-9e3a83f6b052",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ae00aedbe48fd2dd59cd3225f972187c32fcd45b5a270854667ee6e80184c56b"
+  },
+  "id": "AEMu2yiyXxl7iU2U",
+  "tags": []
+}
